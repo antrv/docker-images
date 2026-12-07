@@ -54,7 +54,7 @@ docker pull ghcr.io/antrv/softethervpn:4.44
 |---|---|---|
 | `VPN_INTERFACES` | — | Comma-separated `iface,addr/prefix` pairs to configure after startup (e.g. `tap_vpn,10.0.0.1/24`). Multiple pairs are listed in sequence: `iface1,addr1,iface2,addr2,…` |
 
-Config files (`vpn_server.config`, `vpn_client.config`, `vpn_bridge.config`) are loaded from `VPN_CONFIG_DIR` (`/etc/softethervpn`) on start and saved back on shutdown. Mount that directory as a volume to persist configuration.
+Config files (`vpn_server.config`, `vpn_client.config`, `vpn_bridge.config`) are loaded from `VPN_CONFIG_DIR` (`/etc/softethervpn`) on start and saved back on shutdown. Mount that directory as a volume to persist configuration. Mount `/var/log/softethervpn` to persist logs.
 
 ---
 
@@ -89,3 +89,8 @@ Per-image build behaviour is controlled via `ARG` defaults in each `Dockerfile`:
 
 - **`ARG IMAGE_TAG=<version>`** — sets the published image tag and is passed as a build argument. Defaults to `latest` if absent.
 - **`ARG IMAGE_PLATFORMS=<platforms>`** — comma-separated list of target platforms (e.g. `linux/amd64,linux/arm64`). Defaults to `linux/amd64,linux/arm64` if absent.
+
+Samba, MiniDLNA, and wsdd2 use the Alpine 3.25 release branch.
+When updating iVentoy or SoftEtherVPN, update the archive checksum
+(`IVENTOY_SHA256` or `SOFTETHER_SHA256`) alongside the source version.
+To update wsdd2, set `WSDD2_COMMIT` to the full upstream commit SHA.

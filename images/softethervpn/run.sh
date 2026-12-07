@@ -16,26 +16,8 @@ for cfg in $CONFIG_FILES; do
 done
 
 # Start SoftEther VPN Server in background
-$INSTALL_DIR/vpnserver execsvc &
+"$INSTALL_DIR/vpnserver" execsvc &
 VPN_PID=$!
-
-# Check if VPN_INTERFACES is set and not empty
-if [ "${VPN_INTERFACES:-}" ]; then
-	# Parse comma-separated list into positional parameters
-	set -- $(echo "$VPN_INTERFACES" | tr ',' ' ')
-	while [ $# -ge 2 ]; do
-		iface="$1"
-		addr="$2"
-		shift 2
-		# Wait for the interface to appear
-		while ! ip link show "$iface" >/dev/null 2>&1; do
-			echo "Waiting for interface $iface..."
-			sleep 1
-		done
-		echo "Adding address $addr to interface $iface"
-		ip addr add "$addr" dev "$iface"
-	done
-fi
 
 # Cleanup function for trap
 cleanup() {
@@ -48,10 +30,33 @@ cleanup() {
 			cp "$INSTALL_DIR/$cfg" "$CONFIG_DIR/"
 		fi
 	done
-	exit
+	exit 0
 }
 
 trap cleanup SIGTERM SIGINT
 
+# Check if VPN_INTERFACES is set and not empty
+if [ "${VPN_INTERFACES:-}" ]; then
+	# Parse comma-separated list into positional parameters
+	set -- $(echo "$VPN_INTERFACES" | tr ',' ' ')
+	while [ $# -ge 2 ]; do
+		iface="$1"
+		addr="$2"
+		shift 2
+		# Wait for the interface to appear
+		while ! ip link show "$iface" >/dev/null 2>&1; do
+			echo "Waiting for interface $iface..."
+			if ! kill -0 "$VPN_PID" 2>/dev/null; then
+				wait "$VPN_PID"
+				exit 1
+			fi
+			sleep 1 &
+			wait "$!"
+		done
+		echo "Adding address $addr to interface $iface"
+		ip addr add "$addr" dev "$iface"
+	done
+fi
+
 # Bring vpnserver process to foreground
-wait $VPN_PID
+wait "$VPN_PID"

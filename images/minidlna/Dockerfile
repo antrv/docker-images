@@ -1,4 +1,4 @@
-FROM alpine
+FROM alpine:3.25
 
 ARG IMAGE_TAG=1.0.0
 
@@ -13,4 +13,4 @@ VOLUME /opt
 
 EXPOSE 1900/udp 8200/tcp
 
-CMD ["sh", "-c", "/usr/sbin/minidlna_run.sh"]
+CMD ["/usr/sbin/minidlna_run.sh"]

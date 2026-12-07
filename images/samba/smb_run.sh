@@ -94,4 +94,4 @@ for i in $(seq 1 100); do
 done
 
 cp $template_file /etc/samba/smb.conf
-smbd --foreground
+exec smbd --foreground --no-process-group

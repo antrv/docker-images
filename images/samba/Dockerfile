@@ -1,4 +1,4 @@
-FROM alpine
+FROM alpine:3.25
 
 ARG IMAGE_TAG=1.0.0
 
@@ -13,4 +13,4 @@ VOLUME /shares/data /shares/home
 
 EXPOSE 445/tcp
 
-ENTRYPOINT ["sh", "-c", "/usr/sbin/smb_run.sh"]
+ENTRYPOINT ["/usr/sbin/smb_run.sh"]
